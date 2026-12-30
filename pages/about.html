@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://googleapis.com" rel="stylesheet">
+    <link rel="stylesheet" href="https://cloudflare.com">
+    <style>
+        /* ==================== CSS ==================== */
+        :root { --glass: rgba(255,255,255,0.4); --glass-hi: rgba(255,255,255,0.75); --border: rgba(255,255,255,0.55); --text: #1e293b; --muted: #334155; --teal: #0d9488; --orange: #f97316; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 90px 6% 2rem; background: rgba(15,23,42,0.18); overflow: hidden; }
+
+        .browser { max-width: 920px; width: 100%; background: var(--glass); backdrop-filter: blur(18px); border: 1px solid var(--border); border-radius: 22px; box-shadow: 0 24px 48px rgba(15,23,42,0.18); overflow: hidden; }
+        .bar { display: flex; align-items: center; gap: 1rem; padding: 0.7rem 1.2rem 0; background: rgba(255,255,255,0.28); border-bottom: 1px solid var(--border); overflow-x: auto; }
+        .dots { display: flex; gap: 6px; padding-bottom: 0.65rem; flex-shrink: 0; }
+        .dots span { width: 11px; height: 11px; border-radius: 50%; }
+        .dots span:nth-child(1) { background: #fb7185; } .dots span:nth-child(2) { background: #fbbf24; } .dots span:nth-child(3) { background: #34d399; }
+
+        .tabs { display: flex; gap: 0.4rem; }
+        .tab-btn { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.6rem 1.2rem; border: none; border-radius: 12px 12px 0 0; background: transparent; color: var(--muted); font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: 0.25s; white-space: nowrap; }
+        .tab-btn:hover { background: rgba(255,255,255,0.35); color: var(--text); }
+        .tab-btn.active { background: var(--glass-hi); color: var(--teal); box-shadow: 0 -2px 10px rgba(0,0,0,0.04); }
+        .tab-btn.active i { color: var(--orange); }
+
+        .body-box { padding: 2rem 2.4rem; min-height: 340px; display: flex; align-items: center; }
+        .panel { display: none; width: 100%; animation: fadeIn 0.3s ease; }
+        .panel.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+        h2 { font-size: 1.6rem; font-weight: 800; color: var(--text); margin-bottom: 0.9rem; }
+        h2 span { color: var(--teal); }
+        .story { font-size: 0.96rem; line-height: 1.7; color: var(--text); margin-bottom: 0.85rem; }
+
+        .timeline { display: flex; flex-direction: column; gap: 0.65rem; border-left: 2.5px solid var(--teal); padding-left: 1.2rem; margin-left: 0.4rem; }
+        .tl-item { position: relative; background: rgba(255,255,255,0.5); padding: 0.55rem 0.95rem; border-radius: 11px; border: 1px solid rgba(255,255,255,0.65); }
+        .tl-item::before { content: ''; position: absolute; left: -1.62rem; top: 50%; transform: translateY(-50%); width: 10px; height: 10px; border-radius: 50%; background: var(--orange); border: 2px solid #fff; }
+        .age { font-size: 0.8rem; font-weight: 800; color: var(--orange); margin-right: 0.5rem; text-transform: uppercase; }
+        .desc { font-size: 0.9rem; color: var(--text); font-weight: 500; }
+
+        .goals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.9rem; }
+        .g-card { background: rgba(255,255,255,0.55); border: 1px solid rgba(255,255,255,0.75); border-radius: 15px; padding: 1.15rem; transition: 0.25s; }
+        .g-card:hover { transform: translateY(-3px); background: rgba(255,255,255,0.82); border-color: var(--teal); }
+        .g-icon { width: 36px; height: 36px; border-radius: 10px; background: rgba(13,148,136,0.15); color: var(--teal); display: flex; align-items: center; justify-content: center; font-size: 1rem; margin-bottom: 0.65rem; }
+        .g-card:nth-child(2) .g-icon { background: rgba(249,115,22,0.15); color: var(--orange); }
+        .g-card h4 { font-size: 0.94rem; font-weight: 700; color: var(--text); margin-bottom: 0.35rem; }
+        .g-card p { font-size: 0.84rem; line-height: 1.5; color: var(--muted); }
+
+        @media (max-width: 780px) {
+            body { padding: 82px 4% 1.5rem; overflow-y: auto; }
+            .body-box { padding: 1.4rem 1.2rem; min-height: auto; }
+            .goals { grid-template-columns: 1fr; }
+            .dots { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==================== HTML ==================== -->
+    <div class="browser">
+        <div class="bar">
+            <div class="dots"><span></span><span></span><span></span></div>
+            <div class="tabs">
+                <button type="button" class="tab-btn active" onclick="openTab('intro', this)"><i class="fas fa-seedling"></i> Giới thiệu</button>
+                <button type="button" class="tab-btn" onclick="openTab('journey', this)"><i class="fas fa-route"></i> Hành trình</button>
+                <button type="button" class="tab-btn" onclick="openTab('vision', this)"><i class="fas fa-compass"></i> Định hướng</button>
+            </div>
+        </div>
+
+        <div class="body-box">
+            <div class="panel active" id="intro">
+                <h2>Chào bạn, mình là <span>Lowns.</span></h2>
+                <p class="story">Mình là một nhà phát triển game độc lập (Indie Game Developer) yêu thích sự tối giản, tự nhiên và những trải nghiệm tương tác giàu cảm xúc. Với mình, mỗi tựa game là một thế giới thu nhỏ nơi tư duy logic gặp gỡ sự sáng tạo.</p>
+                <p class="story">Thay vì chạy theo những hiệu ứng phức tạp, mình luôn tìm kiếm cảm hứng từ những điều mộc mạc xung quanh để tạo nên các sản phẩm chỉn chu, mượt mà và mang lại niềm vui thuần túy cho người chơi.</p>
+            </div>
+
+            <div class="panel" id="journey">
+                <h2>Hành trình đến với <span>Game Dev</span></h2>
+                <div class="timeline">
+                    <div class="tl-item"><span class="age">10 tuổi</span><span class="desc">Bắt đầu đam mê làm game qua những bộ board game tự vẽ và tự chế luật chơi.</span></div>
+                    <div class="tl-item"><span class="age">14 tuổi</span><span class="desc">Lần đầu tiếp xúc với lập trình và tự học ngôn ngữ đầu tiên là Python.</span></div>
+                    <div class="tl-item"><span class="age">15 tuổi</span><span class="desc">Hoàn thành và đóng gói tựa game hoàn chỉnh đầu tiên của riêng mình.</span></div>
+                    <div class="tl-item"><span class="age">17 tuổi</span><span class="desc">Chuyển hướng sang nghiên cứu và phát triển game chuyên sâu với Unity.</span></div>
+                    <div class="tl-item"><span class="age">19 tuổi</span><span class="desc">Bắt đầu ra mắt thêm nhiều tựa game hoàn chỉnh, mở rộng trải nghiệm thực tế.</span></div>
+                </div>
+            </div>
+
+            <div class="panel" id="vision">
+                <h2>Định hướng <span>Phát triển</span></h2>
+                <div class="goals">
+                    <div class="g-card"><div class="g-icon"><i class="fas fa-users"></i></div><h4>Indie & Teamwork</h4><p>Phát triển linh hoạt cả ở vai trò Indie Dev độc lập lẫn phối hợp nhịp nhàng trong môi trường làm việc nhóm.</p></div>
+                    <div class="g-card"><div class="g-icon"><i class="fas fa-wand-magic-sparkles"></i></div><h4>Ứng dụng AI có kiểm soát</h4><p>Tận dụng AI để tăng tốc độ sản xuất và nâng cao chất lượng game, nhưng luôn nắm vững cốt lõi và bản chất kỹ thuật.</p></div>
+                    <div class="g-card"><div class="g-icon"><i class="fas fa-cubes"></i></div><h4>Kiến trúc sạch</h4><p>Xây dựng hệ thống mã nguồn dễ mở rộng, bảo trì bằng việc áp dụng Clean Architecture kết hợp Design Patterns.</p></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT ==================== -->
+    <script>
+        function openTab(id, btn) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById(id).classList.add('active');
+        }
+        let startY = 0;
+        window.addEventListener('wheel', e => { if (Math.abs(e.deltaY) >= 15) parent.postMessage({ type: 'wheel', deltaY: e.deltaY }, '*'); }, { passive: true });
+        window.addEventListener('touchstart', e => { startY = e.touches[0].clientY; }, { passive: true });
+        window.addEventListener('touchend', e => { const d = startY - e.changedTouches[0].clientY; if (Math.abs(d) > 40) parent.postMessage({ type: 'wheel', deltaY: d }, '*'); }, { passive: true });
+    </script>
+</body>
+</html>

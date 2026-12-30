@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://googleapis.com" rel="stylesheet">
+    <link rel="stylesheet" href="https://cloudflare.com">
+    <style>
+        /* ==================== CSS ==================== */
+        :root { --glass: rgba(255,255,255,0.4); --glass-hi: rgba(255,255,255,0.78); --border: rgba(255,255,255,0.55); --text: #1e293b; --muted: #334155; --teal: #0d9488; --orange: #f97316; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 90px 6% 2rem; background: rgba(15,23,42,0.18); overflow: hidden; }
+
+        .browser { max-width: 960px; width: 100%; background: var(--glass); backdrop-filter: blur(18px); border: 1px solid var(--border); border-radius: 22px; box-shadow: 0 24px 48px rgba(15,23,42,0.18); overflow: hidden; }
+        .bar { display: flex; align-items: center; gap: 1rem; padding: 0.7rem 1.2rem 0; background: rgba(255,255,255,0.28); border-bottom: 1px solid var(--border); overflow-x: auto; }
+        .dots { display: flex; gap: 6px; padding-bottom: 0.65rem; flex-shrink: 0; }
+        .dots span { width: 11px; height: 11px; border-radius: 50%; }
+        .dots span:nth-child(1) { background: #fb7185; } .dots span:nth-child(2) { background: #fbbf24; } .dots span:nth-child(3) { background: #34d399; }
+
+        .tabs { display: flex; gap: 0.35rem; }
+        .tab-btn { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.6rem 1.1rem; border: none; border-radius: 12px 12px 0 0; background: transparent; color: var(--muted); font-size: 0.88rem; font-weight: 600; cursor: pointer; transition: 0.25s; white-space: nowrap; }
+        .tab-btn:hover { background: rgba(255,255,255,0.35); color: var(--text); }
+        .tab-btn.active { background: var(--glass-hi); color: var(--teal); box-shadow: 0 -2px 10px rgba(0,0,0,0.04); }
+        .tab-btn.active i { color: var(--orange); }
+
+        .body-box { padding: 1.9rem 2.3rem; min-height: 360px; display: flex; align-items: center; }
+        .panel { display: none; width: 100%; animation: fadeIn 0.3s ease; }
+        .panel.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+        h2 { font-size: 1.55rem; font-weight: 800; color: var(--text); margin-bottom: 1rem; }
+        h2 span { color: var(--teal); }
+
+        .skill-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.85rem; }
+        .s-card { background: rgba(255,255,255,0.55); border: 1px solid rgba(255,255,255,0.75); border-radius: 14px; padding: 0.9rem 1.1rem; }
+        .s-card h4 { font-size: 0.88rem; font-weight: 700; color: var(--teal); margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.4rem; }
+        .s-card h4 i { color: var(--orange); }
+        .tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+        .tag { padding: 0.25rem 0.65rem; border-radius: 8px; background: rgba(255,255,255,0.85); color: var(--text); font-size: 0.8rem; font-weight: 600; border: 1px solid rgba(203,213,225,0.6); }
+
+        .edu-box { background: rgba(255,255,255,0.55); border: 1px solid rgba(255,255,255,0.75); border-radius: 16px; padding: 1.4rem 1.6rem; display: flex; flex-direction: column; gap: 0.7rem; }
+        .edu-badge { display: inline-block; width: fit-content; padding: 0.25rem 0.75rem; border-radius: 99px; background: rgba(249,115,22,0.15); color: var(--orange); font-size: 0.8rem; font-weight: 700; }
+        .edu-title { font-size: 1.2rem; font-weight: 800; color: var(--text); }
+        .edu-list { list-style: none; display: flex; flex-direction: column; gap: 0.5rem; }
+        .edu-list li { font-size: 0.93rem; color: var(--muted); display: flex; align-items: center; gap: 0.6rem; line-height: 1.5; }
+        .edu-list li i { color: var(--teal); font-size: 0.85rem; }
+
+        .empty-state { text-align: center; padding: 2.5rem 1rem; background: rgba(255,255,255,0.45); border: 1.5px dashed rgba(13,148,136,0.45); border-radius: 16px; color: var(--muted); }
+        .empty-state i { font-size: 2rem; color: var(--teal); margin-bottom: 0.6rem; opacity: 0.8; }
+        .empty-state p { font-size: 0.95rem; font-weight: 600; }
+
+        @media (max-width: 780px) {
+            body { padding: 82px 4% 1.5rem; overflow-y: auto; }
+            .body-box { padding: 1.4rem 1.1rem; min-height: auto; }
+            .skill-grid { grid-template-columns: 1fr; }
+            .dots { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==================== HTML ==================== -->
+    <div class="browser">
+        <div class="bar">
+            <div class="dots"><span></span><span></span><span></span></div>
+            <div class="tabs">
+                <button type="button" class="tab-btn active" onclick="openTab('skills', this)"><i class="fas fa-laptop-code"></i> Kỹ năng</button>
+                <button type="button" class="tab-btn" onclick="openTab('pre-uni', this)"><i class="fas fa-school"></i> Trước Đại Học</button>
+                <button type="button" class="tab-btn" onclick="openTab('uni', this)"><i class="fas fa-graduation-cap"></i> Đại Học</button>
+                <button type="button" class="tab-btn" onclick="openTab('post-uni', this)"><i class="fas fa-seedling"></i> Sau Đại Học</button>
+            </div>
+        </div>
+
+        <div class="body-box">
+            <div class="panel active" id="skills">
+                <h2>Bộ kỹ năng & <span>Chuyên môn</span></h2>
+                <div class="skill-grid">
+                    <div class="s-card"><h4><i class="fas fa-code"></i> Ngôn ngữ & Game Engine</h4><div class="tags"><span class="tag">C#</span><span class="tag">Python</span><span class="tag">Java</span><span class="tag">C</span><span class="tag">Unity Engine</span></div></div>
+                    <div class="s-card"><h4><i class="fas fa-layer-group"></i> Kỹ năng chuyên sâu</h4><div class="tags"><span class="tag">Design Patterns</span><span class="tag">Clean Architecture</span><span class="tag">Game Dev with Mirror</span></div></div>
+                    <div class="s-card"><h4><i class="fas fa-language"></i> Ngoại ngữ</h4><div class="tags"><span class="tag">Tiếng Anh</span><span class="tag">Tiếng Nhật (Cơ bản)</span></div></div>
+                    <div class="s-card"><h4><i class="fas fa-people-group"></i> Kỹ năng mềm</h4><div class="tags"><span class="tag">Làm việc nhóm</span><span class="tag">Tự học mạnh mẽ</span><span class="tag">Tối ưu hóa quy trình</span></div></div>
+                </div>
+            </div>
+
+            <div class="panel" id="pre-uni">
+                <h2>Nền tảng <span>Trước Đại Học</span></h2>
+                <div class="edu-box">
+                    <span class="edu-badge">Giai đoạn phổ thông</span>
+                    <div class="edu-title">Hệ thống giáo dục 12 năm & Tự học lập trình</div>
+                    <ul class="edu-list">
+                        <li><i class="fas fa-check-circle"></i> Hoàn thành 12 năm học các cấp cơ bản theo chương trình giáo dục Việt Nam.</li>
+                        <li><i class="fas fa-check-circle"></i> Chủ động tự học tư duy lập trình, thuật toán cơ bản và phát triển các dự án game nhỏ từ sớm.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="panel" id="uni">
+                <h2>Học vấn <span>Đại Học</span></h2>
+                <div class="edu-box">
+                    <span class="edu-badge">FPT University</span>
+                    <div class="edu-title">Ngành Kỹ thuật phần mềm — Chuyên ngành hẹp: Game Development</div>
+                    <ul class="edu-list">
+                        <li><i class="fas fa-check-circle"></i> Nắm vững quy trình phát triển phần mềm chuyên nghiệp (SDLC), quản lý dự án và làm việc nhóm theo chuẩn công nghiệp.</li>
+                        <li><i class="fas fa-check-circle"></i> Đào tạo chuyên sâu về thiết kế game, lập trình gameplay, tối ưu hiệu năng và kiến trúc hệ thống trong Unity.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="panel" id="post-uni">
+                <h2>Hành trình <span>Sau Đại Học</span></h2>
+                <div class="empty-state">
+                    <i class="fas fa-hourglass-half"></i>
+                    <p>Đang trong quá trình cập nhật và viết tiếp...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT ==================== -->
+    <script>
+        function openTab(id, btn) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById(id).classList.add('active');
+        }
+        let startY = 0;
+        window.addEventListener('wheel', e => { if (Math.abs(e.deltaY) >= 15) parent.postMessage({ type: 'wheel', deltaY: e.deltaY }, '*'); }, { passive: true });
+        window.addEventListener('touchstart', e => { startY = e.touches[0].clientY; }, { passive: true });
+        window.addEventListener('touchend', e => { const d = startY - e.changedTouches[0].clientY; if (Math.abs(d) > 40) parent.postMessage({ type: 'wheel', deltaY: d }, '*'); }, { passive: true });
+    </script>
+</body>
+</html>

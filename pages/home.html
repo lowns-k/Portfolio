@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://googleapis.com" rel="stylesheet">
+    <link rel="stylesheet" href="https://cloudflare.com">
+    <style>
+        /* ==================== CSS ==================== */
+        :root { --text: #fff; --sub: #f1f5f9; --teal: #14b8a6; --teal-h: #0d9488; --orange: #f97316; --border: rgba(255,255,255,0.3); }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { min-height: 100vh; color: var(--text); display: flex; align-items: center; justify-content: flex-start; padding: 92px 8% 3rem; background: linear-gradient(90deg, rgba(15,23,42,0.55) 0%, rgba(15,23,42,0.22) 55%, rgba(15,23,42,0) 100%); overflow: hidden; }
+
+        .hero-left { max-width: 620px; width: 100%; display: flex; flex-direction: column; gap: 1.4rem; animation: fadeRight 0.7s ease-out; }
+        @keyframes fadeRight { from { opacity: 0; transform: translateX(-20px); } to { opacity: 1; transform: translateX(0); } }
+
+        .profile-top { display: flex; align-items: center; gap: 1.6rem; }
+        .avatar-frame { flex-shrink: 0; width: 175px; height: 175px; border-radius: 24px; overflow: hidden; border: 3px solid rgba(255,255,255,0.8); box-shadow: 0 12px 28px rgba(0,0,0,0.28); background: rgba(255,255,255,0.2); transition: 0.3s; }
+        .avatar-frame:hover { transform: translateY(-3px); border-color: var(--orange); }
+        .avatar-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+        .profile-info { flex: 1; }
+        .badge { display: inline-block; padding: 0.25rem 0.75rem; border-radius: 99px; background: rgba(249,115,22,0.88); color: #fff; font-size: 0.78rem; font-weight: 700; margin-bottom: 0.45rem; }
+        .hero-title { font-size: 2.6rem; font-weight: 700; line-height: 1.15; margin-bottom: 0.5rem; text-shadow: 0 2px 12px rgba(0,0,0,0.3); }
+        .hero-bio { font-size: 0.96rem; color: var(--sub); line-height: 1.55; text-shadow: 0 1px 8px rgba(0,0,0,0.35); }
+
+        .btn-group { display: flex; flex-wrap: wrap; gap: 0.65rem; align-items: center; }
+        .btn { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.65rem 1.15rem; border-radius: 11px; font-size: 0.88rem; font-weight: 600; text-decoration: none; transition: 0.25s; cursor: pointer; }
+        .btn-primary { background: var(--teal); color: #fff; box-shadow: 0 6px 16px rgba(20,184,166,0.35); }
+        .btn-primary:hover { background: var(--teal-h); transform: translateY(-2px); }
+        .btn-outline { background: rgba(255,255,255,0.22); backdrop-filter: blur(8px); color: #fff; border: 1px solid rgba(255,255,255,0.45); }
+        .btn-outline:hover { background: rgba(255,255,255,0.35); border-color: #fff; transform: translateY(-2px); }
+        .divider { width: 1px; height: 22px; background: rgba(255,255,255,0.35); margin: 0 0.2rem; }
+        .btn-icon { width: 40px; height: 40px; border-radius: 11px; display: inline-flex; align-items: center; justify-content: center; background: rgba(15,23,42,0.38); backdrop-filter: blur(8px); color: #fff; border: 1px solid var(--border); font-size: 1.15rem; text-decoration: none; transition: 0.25s; }
+        .btn-icon:hover { background: var(--teal); border-color: var(--teal); transform: translateY(-2px); }
+
+        @media (max-width: 768px) {
+            body { justify-content: center; text-align: center; background: rgba(15,23,42,0.45); }
+            .profile-top { flex-direction: column; gap: 1.1rem; }
+            .avatar-frame { width: 155px; height: 155px; border-radius: 50%; }
+            .hero-title { font-size: 2.15rem; }
+            .btn-group { justify-content: center; }
+            .divider { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==================== HTML ==================== -->
+    <div class="hero-left">
+        <div class="profile-top">
+            <div class="avatar-frame"><img src="../graphics/avatar.png" alt="Lowns Avatar"></div>
+            <div class="profile-info">
+                <span class="badge">Xin chào, mình là</span>
+                <h1 class="hero-title">Lowns</h1>
+                <p class="hero-bio">Developer & Indie Game Creator. Yêu thích thiên nhiên, sự tối giản và tạo ra những sản phẩm mang lại trải nghiệm thư giãn, sáng tạo.</p>
+            </div>
+        </div>
+        <div class="btn-group">
+            <a href="#about" class="btn btn-primary" id="btn-about"><i class="fas fa-user"></i> About Me</a>
+            <a href="../graphics/CV_Lowns.pdf" download class="btn btn-outline"><i class="fas fa-download"></i> Download CV</a>
+            <div class="divider"></div>
+            <a href="https://github.com" target="_blank" class="btn-icon" title="GitHub"><i class="fab fa-github"></i></a>
+            <a href="https://itch.io" target="_blank" class="btn-icon" title="itch.io"><i class="fab fa-itch-io"></i></a>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT ==================== -->
+    <script>
+        let startY = 0;
+        window.addEventListener('wheel', e => { if (Math.abs(e.deltaY) >= 15) parent.postMessage({ type: 'wheel', deltaY: e.deltaY }, '*'); }, { passive: true });
+        window.addEventListener('touchstart', e => { startY = e.touches[0].clientY; }, { passive: true });
+        window.addEventListener('touchend', e => { const d = startY - e.changedTouches[0].clientY; if (Math.abs(d) > 40) parent.postMessage({ type: 'wheel', deltaY: d }, '*'); }, { passive: true });
+        document.getElementById('btn-about').addEventListener('click', e => { e.preventDefault(); parent.postMessage({ type: 'goto', target: 'about' }, '*'); });
+    </script>
+</body>
+</html>
